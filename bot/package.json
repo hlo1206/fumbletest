@@ -1,0 +1,16 @@
+{
+  "name": "fumble-bot",
+  "version": "1.0.0",
+  "description": "Fumble Discord Bot",
+  "main": "src/index.js",
+  "type": "module",
+  "scripts": {
+    "start": "node src/index.js",
+    "dev": "node --watch src/index.js"
+  },
+  "dependencies": {
+    "discord.js": "^14.16.3",
+    "@supabase/supabase-js": "^2.47.10",
+    "dotenv": "^16.4.5"
+  }
+}

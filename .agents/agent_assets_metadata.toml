@@ -1,0 +1,8 @@
+uploads = []
+generated = []
+
+[[outputs]]
+id = "IF_FZ5mx52SlH_s11bCbo"
+uri = "file://fumble-bot.tar.gz"
+type = "unspecified"
+title = "Fumble Bot (Node.js) — fumble-bot.tar.gz"

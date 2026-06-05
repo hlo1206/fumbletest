@@ -1,22 +1,31 @@
 openapi: 3.1.0
 info:
-  # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: Fumble Bot Dashboard API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: guilds
+    description: Discord guild operations
+  - name: templates
+    description: Message template operations
+  - name: welcome
+    description: Welcome message settings
+  - name: leave
+    description: Leave message settings
+  - name: bot-profile
+    description: Bot profile per guild
+
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -24,6 +33,285 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /guilds:
+    get:
+      operationId: listGuilds
+      tags: [guilds]
+      summary: List guilds where user has admin permissions
+      responses:
+        "200":
+          description: List of guilds
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Guild"
+
+  /guilds/{guildId}:
+    get:
+      operationId: getGuild
+      tags: [guilds]
+      summary: Get guild details
+      parameters:
+        - name: guildId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Guild details
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Guild"
+        "404":
+          description: Not found
+
+  /guilds/{guildId}/templates:
+    get:
+      operationId: listTemplates
+      tags: [templates]
+      summary: List message templates for a guild
+      parameters:
+        - name: guildId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: List of templates
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/MessageTemplate"
+    post:
+      operationId: createTemplate
+      tags: [templates]
+      summary: Create a message template
+      parameters:
+        - name: guildId
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MessageTemplateInput"
+      responses:
+        "201":
+          description: Created template
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MessageTemplate"
+
+  /guilds/{guildId}/templates/{templateId}:
+    get:
+      operationId: getTemplate
+      tags: [templates]
+      summary: Get a message template
+      parameters:
+        - name: guildId
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: templateId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Template
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MessageTemplate"
+        "404":
+          description: Not found
+    put:
+      operationId: updateTemplate
+      tags: [templates]
+      summary: Update a message template
+      parameters:
+        - name: guildId
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: templateId
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MessageTemplateUpdate"
+      responses:
+        "200":
+          description: Updated template
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MessageTemplate"
+    delete:
+      operationId: deleteTemplate
+      tags: [templates]
+      summary: Delete a message template
+      parameters:
+        - name: guildId
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: templateId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "204":
+          description: Deleted
+
+  /guilds/{guildId}/welcome:
+    get:
+      operationId: getWelcomeSettings
+      tags: [welcome]
+      summary: Get welcome settings for a guild
+      parameters:
+        - name: guildId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Welcome settings
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/WelcomeSettings"
+    put:
+      operationId: updateWelcomeSettings
+      tags: [welcome]
+      summary: Update welcome settings
+      parameters:
+        - name: guildId
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/WelcomeSettingsUpdate"
+      responses:
+        "200":
+          description: Updated settings
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/WelcomeSettings"
+
+  /guilds/{guildId}/leave:
+    get:
+      operationId: getLeaveSettings
+      tags: [leave]
+      summary: Get leave settings for a guild
+      parameters:
+        - name: guildId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Leave settings
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LeaveSettings"
+    put:
+      operationId: updateLeaveSettings
+      tags: [leave]
+      summary: Update leave settings
+      parameters:
+        - name: guildId
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LeaveSettingsUpdate"
+      responses:
+        "200":
+          description: Updated settings
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LeaveSettings"
+
+  /guilds/{guildId}/bot-profile:
+    get:
+      operationId: getBotProfile
+      tags: [bot-profile]
+      summary: Get bot profile for a guild
+      parameters:
+        - name: guildId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Bot profile
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BotProfile"
+    put:
+      operationId: updateBotProfile
+      tags: [bot-profile]
+      summary: Update bot profile for a guild
+      parameters:
+        - name: guildId
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/BotProfileUpdate"
+      responses:
+        "200":
+          description: Updated bot profile
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BotProfile"
+
 components:
   schemas:
     HealthStatus:
@@ -34,3 +322,205 @@ components:
       required:
         - status
 
+    Guild:
+      type: object
+      required: [id, name, icon, hasBot, isAdmin]
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        icon:
+          type: ["string", "null"]
+        hasBot:
+          type: boolean
+        isAdmin:
+          type: boolean
+        memberCount:
+          type: ["integer", "null"]
+
+    MessageTemplate:
+      type: object
+      required: [id, guildId, name, type, createdAt, updatedAt]
+      properties:
+        id:
+          type: string
+        guildId:
+          type: string
+        name:
+          type: string
+        type:
+          type: string
+          enum: [simple, embed]
+        content:
+          type: ["string", "null"]
+        embed:
+          $ref: "#/components/schemas/EmbedData"
+        buttons:
+          type: array
+          items:
+            $ref: "#/components/schemas/ButtonData"
+        stickyChannelId:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+        updatedAt:
+          type: string
+
+    EmbedData:
+      type: object
+      properties:
+        title:
+          type: ["string", "null"]
+        description:
+          type: ["string", "null"]
+        color:
+          type: ["string", "null"]
+        footer:
+          type: ["string", "null"]
+        image:
+          type: ["string", "null"]
+        thumbnail:
+          type: ["string", "null"]
+        authorName:
+          type: ["string", "null"]
+        authorIcon:
+          type: ["string", "null"]
+
+    ButtonData:
+      type: object
+      required: [id, label, style]
+      properties:
+        id:
+          type: string
+        label:
+          type: string
+        emoji:
+          type: ["string", "null"]
+        style:
+          type: string
+          enum: [primary, secondary, success, danger, link]
+        url:
+          type: ["string", "null"]
+        responseTemplateId:
+          type: ["string", "null"]
+
+    MessageTemplateInput:
+      type: object
+      required: [name, type]
+      properties:
+        name:
+          type: string
+        type:
+          type: string
+          enum: [simple, embed]
+        content:
+          type: ["string", "null"]
+        embed:
+          $ref: "#/components/schemas/EmbedData"
+        buttons:
+          type: array
+          items:
+            $ref: "#/components/schemas/ButtonData"
+        stickyChannelId:
+          type: ["string", "null"]
+
+    MessageTemplateUpdate:
+      type: object
+      properties:
+        name:
+          type: ["string", "null"]
+        type:
+          type: ["string", "null"]
+          enum: [simple, embed, "null"]
+        content:
+          type: ["string", "null"]
+        embed:
+          $ref: "#/components/schemas/EmbedData"
+        buttons:
+          type: array
+          items:
+            $ref: "#/components/schemas/ButtonData"
+        stickyChannelId:
+          type: ["string", "null"]
+
+    WelcomeSettings:
+      type: object
+      required: [guildId, enabled]
+      properties:
+        guildId:
+          type: string
+        enabled:
+          type: boolean
+        channelId:
+          type: ["string", "null"]
+        templateId:
+          type: ["string", "null"]
+        customContent:
+          type: ["string", "null"]
+
+    WelcomeSettingsUpdate:
+      type: object
+      properties:
+        enabled:
+          type: ["boolean", "null"]
+        channelId:
+          type: ["string", "null"]
+        templateId:
+          type: ["string", "null"]
+        customContent:
+          type: ["string", "null"]
+
+    LeaveSettings:
+      type: object
+      required: [guildId, enabled]
+      properties:
+        guildId:
+          type: string
+        enabled:
+          type: boolean
+        channelId:
+          type: ["string", "null"]
+        templateId:
+          type: ["string", "null"]
+        customContent:
+          type: ["string", "null"]
+
+    LeaveSettingsUpdate:
+      type: object
+      properties:
+        enabled:
+          type: ["boolean", "null"]
+        channelId:
+          type: ["string", "null"]
+        templateId:
+          type: ["string", "null"]
+        customContent:
+          type: ["string", "null"]
+
+    BotProfile:
+      type: object
+      required: [guildId]
+      properties:
+        guildId:
+          type: string
+        nickname:
+          type: ["string", "null"]
+        avatarUrl:
+          type: ["string", "null"]
+        bannerUrl:
+          type: ["string", "null"]
+        bio:
+          type: ["string", "null"]
+
+    BotProfileUpdate:
+      type: object
+      properties:
+        nickname:
+          type: ["string", "null"]
+        avatarUrl:
+          type: ["string", "null"]
+        bannerUrl:
+          type: ["string", "null"]
+        bio:
+          type: ["string", "null"]
